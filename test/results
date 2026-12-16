@@ -1,158 +1,63 @@
 # HOSPITAL EMERGENCY TRIAGE AND PATIENT PROCESSING SYSTEM
 
-## JAVA PROGRAMMING FINAL PROJECT
+## TEST RESULTS
 
-### TEAM 01
+**Subject:** Java Programming
 
-**Group Members:**
+**Project:** Hospital Emergency Triage and Patient Processing System
 
-- LIMBAGA, MA. DANIELA AGATHA
-- REAMBONANCIA, KYLA MAE
-- BERING, GERALD
+**Team:** 01
 
----
+**Programming Language:** Java
 
-## 1. PROJECT DESCRIPTION
+**JDK Version:** 17 or later
 
-The Hospital Emergency Triage and Patient Processing System is a Java-based desktop application designed to manage emergency patients efficiently.
+### 1. Testing Objectives
 
-The system helps hospital staff register patients, assess their medical urgency, allocate available treatment rooms, process diagnostic requests, and generate hospital service reports.
+The purpose of testing is to ensure that the Hospital Emergency Triage and Patient Processing System works correctly and meets the required project specifications.
 
-It uses Java multithreading to allow multiple hospital workers to perform different tasks concurrently while maintaining accurate patient records.
+The testing process focuses on patient registration, triage assessment, room allocation, diagnostic processing, multithreading, and report generation.
 
-## 2. PROJECT OBJECTIVES
+### 2. Test Cases
 
-- To develop an emergency patient management system.
-- To register and validate patient information.
-- To classify patients according to their urgency.
-- To prioritize patients using triage categories.
-- To allocate available treatment rooms.
-- To process diagnostic requests.
-- To record treatment outcomes.
-- To generate waiting-time and service reports.
-- To demonstrate Java multithreading.
+| No. | Test Scenario | Expected Result | Actual Result | Status |
+|---|---|---|---|---|
+| 1 | Patient Registration | Patient successfully registered | Pending | NOT TESTED |
+| 2 | Invalid Patient Information | Invalid record rejected | Pending | NOT TESTED |
+| 3 | Duplicate Patient ID | Duplicate patient prevented | Pending | NOT TESTED |
+| 4 | Triage Assessment | Correct priority assigned | Pending | NOT TESTED |
+| 5 | Room Allocation | Available room assigned | Pending | NOT TESTED |
+| 6 | Duplicate Room Assignment | Duplicate assignment prevented | Pending | NOT TESTED |
+| 7 | Diagnostic Processing | Diagnostic request processed | Pending | NOT TESTED |
+| 8 | Diagnostic Cancellation | Cancelled request not processed | Pending | NOT TESTED |
+| 9 | Report Generation | Hospital report generated | Pending | NOT TESTED |
+| 10 | Multithreading | Multiple workers execute correctly | Pending | NOT TESTED |
 
-## 3. TECHNOLOGIES USED
+### 3. Testing Summary
 
-- Java JDK 17 or later
-- Java Swing
-- Java AWT
-- Java Threads and Runnable
-- Java Collections Framework
-- Git and GitHub
-- jGRASP IDE
+- Total Test Cases: 10
+- Passed: 0
+- Failed: 0
+- Not Tested: 10
 
-## 4. SYSTEM FEATURES
+### 4. Testing Environment
 
-### A. Patient Registration
-- Register new emergency patients.
-- Record patient ID and full name.
-- Record patient age and symptoms.
-- Record arrival time.
-- Validate patient information.
-- Prevent duplicate patient records.
+- Operating System: Windows
+- Programming Language: Java
+- JDK Version: 17 or later
+- IDE: jGRASP
+- Version Control: Git and GitHub
 
-### B. Emergency Triage
-- Assess patient urgency.
-- Classify patients into triage categories.
-- Prioritize emergency cases.
-- Organize patients for processing.
+### 5. Issues Encountered
 
-### C. Room Allocation
-- Check available treatment rooms.
-- Assign rooms to patients.
-- Prevent duplicate room assignments.
-- Handle unavailable treatment rooms.
+Issues discovered during system testing will be documented in this section.
 
-### D. Diagnostic Processing
-- Create diagnostic requests.
-- Process pending diagnostic requests.
-- Monitor diagnostic request status.
+### 6. Conclusion
 
-### E. Treatment Processing
-- Record patient treatment outcomes.
-- Manage treatment records.
-- Support discharge and transfer information.
+The Hospital Emergency Triage and Patient Processing System will be evaluated through the test cases listed above.
 
-### F. Multithreading
-- Execute multiple hospital workers.
-- Process different hospital tasks concurrently.
-- Coordinate worker execution.
-- Prevent conflicting operations.
+Testing will verify that the system can manage emergency patients, allocate treatment rooms, process diagnostic requests, execute multiple workers, and generate accurate reports.
 
-### G. Report Generation
-- Display total registered patients.
-- Summarize waiting patients.
-- Display patients receiving treatment.
-- Summarize discharged patients.
-- Summarize transferred patients.
-- Calculate waiting-time statistics.
+The final testing summary will be updated after all test cases have been executed.
 
-## 5. PROJECT STRUCTURE
-
-```text
-Hospital Project/
-│
-├── screenshots/
-│   └── .gitkeep
-│
-├── src/
-│   ├── exception/
-│   ├── gui/
-│   ├── interfaces/
-│   ├── model/
-│   ├── service/
-│   ├── worker/
-│   └── Main.java
-│
-├── test/
-│   └── HospitalSystemTest.java
-│
-├── results/
-│   └── TEST-RESULTS.md
-│
-└── README.md
-```
-
-## 6. SYSTEM REQUIREMENTS
-
-- Java Development Kit (JDK) 17 or later
-- jGRASP IDE
-- Windows, Linux, or macOS
-- Git and GitHub
-
-## 7. HOW TO INSTALL AND RUN
-
-1. Install Java JDK 17 or later.
-2. Install jGRASP.
-3. Clone the project repository from GitHub.
-4. Open the Java project files in jGRASP.
-5. Compile the source files.
-6. Run Main.java.
-7. Follow the instructions displayed by the application.
-
-## 8. TESTING
-
-The system includes a testing program:
-
-`test/HospitalSystemTest.java`
-
-Testing documentation is available in:
-
-`results/TEST-RESULTS.md`
-
-The testing process covers patient registration, validation, triage, room allocation, diagnostic processing, concurrent execution, and report generation.
-
-## 9. SCREENSHOTS
-
-Application screenshots and testing evidence will be stored in the `screenshots` folder.
-
-## 10. PROJECT PURPOSE
-
-This project demonstrates the application of object-oriented programming, Java graphical user interfaces, exception handling, Java collections, and multithreading in a hospital emergency management environment.
-
----
-
-**JAVA PROGRAMMING FINAL PROJECT**
-
-**TEAM 01**
+**Note:** All actual results must be based on completed tests.
