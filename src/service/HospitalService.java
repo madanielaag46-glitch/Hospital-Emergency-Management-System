@@ -22,10 +22,10 @@ public class HospitalService {
     private final ArrayList<DiagnosticRequest> diagnosticRequests;
     private final ArrayList<TreatmentOutcome> treatmentOutcomes;
 
-    // Available treatment rooms
+    // Treatment rooms
     private final TreatmentRoom[] rooms;
 
-    // Rejected registration counter
+    // Rejected patient records
     private int rejectedRecords;
 
     // Constructor
@@ -37,7 +37,6 @@ public class HospitalService {
 
         rejectedRecords = 0;
 
-        // Initialize hospital treatment rooms
         rooms = new TreatmentRoom[5];
 
         rooms[0] = new TreatmentRoom("R001", "Emergency Room 1");
@@ -73,7 +72,8 @@ public class HospitalService {
             );
         }
 
-        if (patient.getAge() < 1 || patient.getAge() > 120) {
+        if (patient.getAge() < 1 ||
+            patient.getAge() > 120) {
 
             throw new InvalidPatientRecordException(
                 "Patient age must be between 1 and 120."
@@ -116,42 +116,51 @@ public class HospitalService {
 
         try {
 
-            // Validate patient record
             validatePatient(patient);
 
-            // Check duplicate active patient ID
+            // Check duplicate patient ID
             for (Patient existing : patients) {
 
                 if (existing.getPatientId().equalsIgnoreCase(
-                        patient.getPatientId())
-                    && !existing.getStatus().equals("DISCHARGED")
-                    && !existing.getStatus().equals("TRANSFERRED")
-                    && !existing.getStatus().equals("REJECTED")) {
+                        patient.getPatientId().trim())) {
 
-                    throw new DuplicatePatientException(
-                        "Patient ID " + patient.getPatientId()
-                        + " is already active."
-                    );
+                    String status = existing.getStatus();
+
+                    if (status == null ||
+                        !(status.equalsIgnoreCase("DISCHARGED") ||
+                          status.equalsIgnoreCase("TRANSFERRED") ||
+                          status.equalsIgnoreCase("REJECTED"))) {
+
+                        throw new DuplicatePatientException(
+                            "Patient ID already exists: "
+                            + patient.getPatientId()
+                        );
+                    }
                 }
             }
 
-            // Add valid patient to records
+            // Register valid patient
             patients.add(patient);
 
         } catch (InvalidPatientRecordException e) {
 
             rejectedRecords++;
             throw e;
-
         }
     }
 
-    // Search patient using ID
+    // Find patient by ID
     public synchronized Patient findPatientById(String patientId) {
+
+        if (patientId == null || patientId.isBlank()) {
+            return null;
+        }
 
         for (Patient patient : patients) {
 
-            if (patient.getPatientId().equalsIgnoreCase(patientId)) {
+            if (patient.getPatientId().equalsIgnoreCase(
+                    patientId.trim())) {
+
                 return patient;
             }
         }
@@ -166,19 +175,30 @@ public class HospitalService {
 
         for (Patient patient : patients) {
 
-            if (patient.getStatus().equals("WAITING")) {
+            if ("WAITING".equalsIgnoreCase(patient.getStatus())) {
                 waitingList.add(patient);
             }
         }
 
-        // Priority: CRITICAL, URGENT, ROUTINE
-        // Then arrival time, then patient ID
-        Collections.sort(waitingList,
+        // Priority:
+        // 1. CRITICAL
+        // 2. URGENT
+        // 3. ROUTINE
+        // Then arrival time and patient ID
+
+        Collections.sort(
+            waitingList,
+
             Comparator
                 .comparingInt((Patient p) ->
                     getTriagePriority(p.getTriageCategory()))
+
                 .thenComparing(Patient::getArrivalTime)
-                .thenComparing(Patient::getPatientId)
+
+                .thenComparing(
+                    Patient::getPatientId,
+                    String.CASE_INSENSITIVE_ORDER
+                )
         );
 
         return waitingList;
@@ -186,6 +206,10 @@ public class HospitalService {
 
     // Triage priority rule
     public int getTriagePriority(String category) {
+
+        if (category == null) {
+            return 4;
+        }
 
         if (category.equalsIgnoreCase("CRITICAL")) {
             return 1;
@@ -202,26 +226,28 @@ public class HospitalService {
         return 4;
     }
 
-    // Assign available treatment room
+    // Assign treatment room
     public synchronized TreatmentRoom assignRoom(String patientId) {
 
         Patient patient = findPatientById(patientId);
 
         if (patient == null ||
-            !patient.getStatus().equals("WAITING")) {
+            !"WAITING".equalsIgnoreCase(patient.getStatus())) {
 
             throw new IllegalStateException(
                 "Patient is not available for room assignment."
             );
         }
 
+        // Find available room
         for (TreatmentRoom room : rooms) {
 
             if (room.isAvailable()) {
 
-                if (room.assignPatient(patientId)) {
+                if (room.assignPatient(patient.getPatientId())) {
 
                     patient.setAssignedRoom(room.getRoomId());
+
                     patient.startTreatment();
 
                     return room;
@@ -240,6 +266,7 @@ public class HospitalService {
         Patient patient = findPatientById(patientId);
 
         if (patient == null) {
+
             throw new IllegalArgumentException(
                 "Patient not found."
             );
@@ -247,7 +274,8 @@ public class HospitalService {
 
         String roomId = patient.getAssignedRoom();
 
-        if (roomId == null) {
+        if (roomId == null || roomId.isBlank()) {
+
             throw new IllegalStateException(
                 "Patient has no assigned room."
             );
@@ -255,11 +283,14 @@ public class HospitalService {
 
         for (TreatmentRoom room : rooms) {
 
-            if (room.getRoomId().equals(roomId) &&
-                patientId.equalsIgnoreCase(room.getAssignedPatientId())) {
+            if (room.getRoomId().equalsIgnoreCase(roomId) &&
+                patient.getPatientId().equalsIgnoreCase(
+                    room.getAssignedPatientId())) {
 
                 patient.endTreatment();
+
                 room.releaseRoom();
+
                 patient.setAssignedRoom(null);
 
                 return;
@@ -275,11 +306,19 @@ public class HospitalService {
     public synchronized void addDiagnosticRequest(
             DiagnosticRequest request) {
 
-        if (request == null ||
-            findPatientById(request.getPatientId()) == null) {
+        if (request == null) {
 
             throw new IllegalArgumentException(
-                "Invalid diagnostic request or patient."
+                "Diagnostic request cannot be empty."
+            );
+        }
+
+        Patient patient = findPatientById(request.getPatientId());
+
+        if (patient == null) {
+
+            throw new IllegalArgumentException(
+                "Patient not found for diagnostic request."
             );
         }
 
@@ -290,24 +329,34 @@ public class HospitalService {
     public synchronized void addTreatmentOutcome(
             TreatmentOutcome outcome) {
 
-        if (outcome == null ||
-            findPatientById(outcome.getPatientId()) == null) {
+        if (outcome == null) {
 
             throw new IllegalArgumentException(
-                "Invalid treatment outcome or patient."
+                "Treatment outcome cannot be empty."
+            );
+        }
+
+        Patient patient = findPatientById(outcome.getPatientId());
+
+        if (patient == null) {
+
+            throw new IllegalArgumentException(
+                "Patient not found for treatment outcome."
             );
         }
 
         treatmentOutcomes.add(outcome);
     }
 
-    // Get patient records
+    // Get all patients
     public synchronized ArrayList<Patient> getPatients() {
+
         return new ArrayList<>(patients);
     }
 
     // Get treatment rooms
     public synchronized TreatmentRoom[] getRooms() {
+
         return rooms.clone();
     }
 
@@ -325,8 +374,9 @@ public class HospitalService {
         return new ArrayList<>(treatmentOutcomes);
     }
 
-    // Get rejected record count
+    // Get rejected records
     public synchronized int getRejectedRecords() {
+
         return rejectedRecords;
     }
 
@@ -337,8 +387,10 @@ public class HospitalService {
 
         for (Patient patient : patients) {
 
-            if (patient.getStatus().equals("DISCHARGED") ||
-                patient.getStatus().equals("TRANSFERRED")) {
+            String status = patient.getStatus();
+
+            if ("DISCHARGED".equalsIgnoreCase(status) ||
+                "TRANSFERRED".equalsIgnoreCase(status)) {
 
                 count++;
             }
